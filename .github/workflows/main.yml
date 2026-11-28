@@ -4,18 +4,15 @@ on: [push, workflow_dispatch]
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        platform: [Android32, Android64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: geode-sdk/build-geode-mod@main
         id: build
         with:
-          target: ${{ matrix.platform }}
+          target: Android64
       - uses: actions/upload-artifact@v4
         with:
-          name: high-graphics-${{ matrix.platform }}
+          name: high-graphics-Android64
           path: ${{ steps.build.outputs.geode-file }}
+
