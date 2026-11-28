@@ -1,22 +1,44 @@
 #include <Geode/Geode.hpp>
-#include <Geode/modify/CCFileUtils.hpp>
+#include <Geode/modify/CCSprite.hpp>
+#include <Geode/modify/CCTextureCache.hpp>
 
 using namespace geode::prelude;
 
-class $modify(HGFileUtils, CCFileUtils) {
-    gd::string fullPathForFilename(const char* filename, bool resolveDirectory) {
-        auto path = CCFileUtils::fullPathForFilename(filename, resolveDirectory);
-        std::string str = path;
-
-        // If a -uhd file wasn't found in any active Texture Loader pack, fall back to -hd
-        if (str.empty() || !this->isFileExist(str)) {
-            std::string req(filename);
-            auto pos = req.find("-uhd");
-            if (pos != std::string::npos) {
-                req.replace(pos, 4, "-hd");
-                return CCFileUtils::fullPathForFilename(req.c_str(), resolveDirectory);
-            }
+static std::string resolveUhdFallback(const char* filename) {
+    if (!filename) return "";
+    std::string req(filename);
+    auto pos = req.find("-uhd");
+    if (pos != std::string::npos) {
+        auto full = std::string(CCFileUtils::get()->fullPathForFilename(req.c_str(), false));
+        if (full.empty() || full == req) {
+            req.replace(pos, 4, "-hd");
+            return req;
         }
-        return path;
+    }
+    return "";
+}
+
+class $modify(HGTextureCache, CCTextureCache) {
+    CCTexture2D* addImage(const char* path, bool idk) {
+        auto fallback = resolveUhdFallback(path);
+        if (!fallback.empty()) {
+            return CCTextureCache::addImage(fallback.c_str(), idk);
+        }
+        return CCTextureCache::addImage(path, idk);
+    }
+};
+
+class $modify(HGSprite, CCSprite) {
+    bool initWithFile(const char* filename) {
+        auto fallback = resolveUhdFallback(filename);
+        if (!fallback.empty()) {
+            if (!CCSprite::initWithFile(fallback.c_str())) return false;
+            if (CCDirector::get()->getContentScaleFactor() >= 4.0f) {
+                this->setScaleX(this->getScaleX() * 2.0f);
+                this->setScaleY(this->getScaleY() * 2.0f);
+            }
+            return true;
+        }
+        return CCSprite::initWithFile(filename);
     }
 };
