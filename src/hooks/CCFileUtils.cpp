@@ -1,15 +1,22 @@
 #include <Geode/Geode.hpp>
-#ifdef GEODE_IS_IOS
 #include <Geode/modify/CCFileUtils.hpp>
 
 using namespace geode::prelude;
 
-class $modify(CCFileUtils) {
-    // When the texture quality is changed, the game needs to purge the CCFileUtils cache to load the new textures.
-    // For some inexplicable reason, the cache isn't purged when this function isn't hooked, even though the function is called in the game's code.
-    // This is a workaround to ensure the cache is purged when changing graphics settings.
-    static void purgeFileUtils() {
-        CCFileUtils::purgeFileUtils();
+class $modify(HGFileUtils, CCFileUtils) {
+    gd::string fullPathForFilename(const char* filename, bool resolveDirectory) {
+        auto path = CCFileUtils::fullPathForFilename(filename, resolveDirectory);
+        std::string str = path;
+
+        // If a -uhd file wasn't found in any active Texture Loader pack, fall back to -hd
+        if (str.empty() || !this->isFileExist(str)) {
+            std::string req(filename);
+            auto pos = req.find("-uhd");
+            if (pos != std::string::npos) {
+                req.replace(pos, 4, "-hd");
+                return CCFileUtils::fullPathForFilename(req.c_str(), resolveDirectory);
+            }
+        }
+        return path;
     }
 };
-#endif
