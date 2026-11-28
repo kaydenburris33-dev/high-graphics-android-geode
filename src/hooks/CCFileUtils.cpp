@@ -7,6 +7,10 @@ using namespace geode::prelude;
 static std::string resolveUhdFallback(const char* filename) {
     if (!filename) return "";
     std::string req(filename);
+    // ONLY fall back for standalone background and ground textures (never spritesheets!)
+    if (req.find("game_bg_") == std::string::npos && req.find("groundSquare_") == std::string::npos) {
+        return "";
+    }
     auto pos = req.find("-uhd");
     if (pos != std::string::npos) {
         auto full = std::string(CCFileUtils::get()->fullPathForFilename(req.c_str(), false));
