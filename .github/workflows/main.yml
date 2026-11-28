@@ -6,13 +6,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: geode-sdk/build-geode-mod@main
-        id: build
         with:
           target: Android64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: high-graphics-Android64
-          path: ${{ steps.build.outputs.geode-file }}
-
+          path: build/*.geode
