@@ -1,9 +1,9 @@
 {
-	"geode": "v6.0.0",
+	"geode": "6.0.0",
 	"gd": {
-		"android": "*",
-		"ios": "*",
-		"win": "*"
+		"android": "2.2091",
+		"ios": "2.2091",
+		"win": "2.2091"
 	},
 	"version": "v1.2.1",
 	"id": "kayden.high-graphics-android",
@@ -11,7 +11,13 @@
 	"developer": "kaydenburris33-dev",
 	"description": "High graphics on mobile!",
 	"dependencies": {
-		"geode.node-ids": ">=v1.22.0"
+		"geode.node-ids": ">=v1.23.3"
 	},
+	"tags": [
+		"universal",
+		"interface",
+		"enhancement",
+		"utility"
+	],
 	"early-load": true
 }
