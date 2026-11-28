@@ -1,12 +1,15 @@
+
+
 {
 	"geode": "6.0.0",
 	"gd": {
 		"android": "2.2091",
-		"ios": "2.2091"
+		"ios": "2.2091",
+		"win": "2.2091"
 	},
 	"version": "v1.2.1",
-	"id": "weebify.high-graphics-android",
-	"name": "High Graphics on Mobile",
+	"id": "kayden.high-graphics-android",
+	"name": "High Graphics on Mobile (2.2091)",
 	"developer": "Weebify",
 	"description": "High graphics on mobile!",
 	"dependencies": {
@@ -18,9 +21,5 @@
 		"enhancement",
 		"utility"
 	],
-	"links": {
-		"source": "https://github.com/Weebifying/high-graphics-android-geode"
-	},
 	"early-load": true
 }
-
