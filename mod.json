@@ -1,8 +1,8 @@
 {
 	"geode": "6.0.0",
 	"gd": {
-		"android": "*",
-		"ios": "*"
+		"android": "2.2091",
+		"ios": "2.2091"
 	},
 	"version": "v1.2.1",
 	"id": "weebify.high-graphics-android",
@@ -10,18 +10,17 @@
 	"developer": "Weebify",
 	"description": "High graphics on mobile!",
 	"dependencies": {
-		"geode.node-ids": ">=v1.18.0"
+		"geode.node-ids": ">=v1.22.0"
 	},
 	"tags": [
+		"universal",
+		"interface",
 		"enhancement",
-		"offline"
+		"utility"
 	],
 	"links": {
-		"source": "https://github.com"
-	},
-	"issues": {
-		"info": "Please report any issues on the GitHub repository.",
-		"url": "https://github.com/issues"
+		"source": "https://github.com/Weebifying/high-graphics-android-geode"
 	},
 	"early-load": true
 }
+
