@@ -7,7 +7,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [Android32, Android64, iOS, Windows]
+        platform: [Android32, Android64]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,4 +18,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: high-graphics-${{ matrix.platform }}
-          path: ${{ steps.build.outputs.build-output }}
+          path: ${{ steps.build.outputs.geode-file }}
