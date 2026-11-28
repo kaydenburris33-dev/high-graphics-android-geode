@@ -4,22 +4,23 @@
 		"android": "2.2091",
 		"ios": "2.2091"
 	},
-	"version": "v1.2.0",
+	"version": "v1.2.1",
 	"id": "weebify.high-graphics-android",
 	"name": "High Graphics on Mobile",
 	"developer": "Weebify",
-	"description": "Adds High graphics support for mobile devices",
-	"links": {
-		"source": "https://github.com/Weebifying/high-graphics-android-geode"
-	},
+	"description": "High graphics on mobile!",
 	"dependencies": {
-		"geode.node-ids": ">=v1.22.0"
+		"geode.node-ids": ">=v1.18.0"
 	},
 	"tags": [
-		"universal",
-		"interface",
 		"enhancement",
-		"utility"
+		"offline"
 	],
-	"early-load": true
+	"links": {
+		"source": "https://github.com"
+	},
+	"issues": {
+		"info": "Please report any issues on the GitHub repository.",
+		"url": "https://github.com/issues"
+	}
 }
