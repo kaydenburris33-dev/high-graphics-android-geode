@@ -8,7 +8,7 @@ else()
 endif()
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(HighGraphics VERSION 1.2.1)
+project(HighGraphics VERSION 1.2.2)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 add_library(${PROJECT_NAME} SHARED ${SOURCES})
@@ -21,6 +21,7 @@ else()
     message(STATUS "Found Geode SDK: $ENV{GEODE_SDK}")
 endif()
 
+set(GEODE_BINDINGS_VERSION "v6.0.0")
 add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
