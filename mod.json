@@ -1,8 +1,8 @@
 {
 	"geode": "6.0.0",
 	"gd": {
-		"android": "2.2091",
-		"ios": "2.2091"
+		"android": "*",
+		"ios": "*"
 	},
 	"version": "v1.2.1",
 	"id": "weebify.high-graphics-android",
@@ -22,5 +22,6 @@
 	"issues": {
 		"info": "Please report any issues on the GitHub repository.",
 		"url": "https://github.com/issues"
-	}
+	},
+	"early-load": true
 }
