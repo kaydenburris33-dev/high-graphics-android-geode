@@ -8,10 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: geode-sdk/build-geode-mod@main
+        id: build
         with:
           target: Android64
-          sdk: '6.0.0'
       - uses: actions/upload-artifact@v5
         with:
           name: high-graphics-Android64
-          path: build/*.geode
+          path: ${{ steps.build.outputs.build-output }}
