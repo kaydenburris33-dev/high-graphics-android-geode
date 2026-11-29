@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.0.0 - Biggest Update Ever
+- **It works now - tested in-game!** High graphics, and all four quality settings, were tested in-game and work. This is the big one: everything below, rolled up into one release.
+- **All four graphics settings work - Auto / Low / Medium / High:**
+  - **Auto:** was broken - cocos `TextureQuality` has no Auto (only Low=1, Medium=2, High=3), so passing Auto (0) did nothing and it stuck on the previous quality. Auto now resolves to Medium on mobile, like vanilla GD.
+  - **Low / Medium:** were broken after High - the `uhd`-first search order was sticky, so they kept loading `-uhd` textures at 1x/2x scale. The search order is now set for every quality: High `uhd, hd, ""`, Medium `hd, ""`, Low `""`.
+  - **High:** was jumbled, oversized and white - `updateContentScale` returned early for High, skipping the cache purge, leaving `-hd` frames cached at 2x while the scale was forced to 4.0f. Now it calls the original, sets the search order *before* loading, uses `setContentScaleFactor(4.0f)`, and explicitly purges the texture and sprite-frame caches when the quality changes.
+  - **Startup:** the saved setting was ignored on launch (Low/Medium/Auto), and High fell back to Medium every launch because the check only looked at the mod's own config folder and ignored Texture Loader packs. Startup now always applies the saved quality, and the High check goes through `CCFileUtils`, which sees Texture Loader packs - so High sticks.
+- **No more white popups:** Settings and Video Options went white/overlapping after switching to High. High now checks that `GJ_GameSheet-uhd.plist` actually exists first, and falls back to Medium instead of loading blank UI sprites if it doesn't.
+- **Partial texture packs now work:** the `-uhd` -> `-hd` fallback was deleted in an old commit. Any `-uhd` sprite that doesn't exist now falls back to its `-hd` version, drawn 2x at 4x scale, so icon/UI-only and custom packs (like KingSammePack) don't white-box everything else.
+- **Fixed the mod's own texture folder shadowing good files:** it was added as a priority path whenever it merely existed, even empty/partial. Now it is only added when it is non-empty.
+- **Crash fixes:** `OptionsLayer` called `getChildByID(...)->setPositionX(...)` with no null checks - now it bails out cleanly if a button is missing. The High Textures popup did `m_links[version][0]` unchecked for 2.2091 (no download link for that version) - now it refuses cleanly and tells you to use a Texture Loader pack instead.
+- **Geometry Dash 2.2091 & Geode v6:** built for Geode v6.0.0, Android64, GD 2.2091.
+- **Version bump:** `mod.json` and `CMakeLists.txt` both now say 2.0.0.
+
 ## v1.2.5
 - **Fixed High still going white after switching (video, ~27s):** `CCDirector::updateContentScale` now sets the search order *before* calling the original (v1.2.4 set it after, so the original loaded with the stale order and stale -hd frames survived), and explicitly purges `CCTextureCache` and `CCSpriteFrameCache` when the quality/scale actually changes instead of trusting the original to do it. It also uses `setContentScaleFactor(4.0f)` for High, not just a raw field write.
 - **High now checks the pack actually exists:** if `GJ_GameSheet-uhd.plist` is not found (game, Texture Loader pack, or the mod's own folder), High falls back to Medium instead of loading blank/white UI sprites. Settings and Video Options were the white popups in the video.
@@ -9,6 +23,7 @@
 - **Fixed `OptionsLayer` null derefs:** `customSetup` called `getChildByID(...)->setPositionX(...)` with no null checks. Now it bails out cleanly if the menu or any button is missing.
 - **Fixed `HighTexturesPopup` crash for 2.2091:** `m_links` has no 2.2091 entry, and `startDownload` did `m_links[version][0]` unchecked (out of bounds on an empty vector). Now it refuses cleanly and tells the user to use a Texture Loader pack instead.
 - **Version bump:** `mod.json` and `CMakeLists.txt` both now say 1.2.5.
+
 ## v1.2.4
 - **Fixed switching between Auto / Low / Medium / High:** all four settings now work.
   - **Auto (0) was broken:** cocos `TextureQuality` has no Auto - only Low=1, Medium=2, High=3. VideoOptionsLayer passes Auto (0) straight to `updateContentScale`, and the original did nothing with 0, so Auto stuck on whatever quality was set before it. Auto now resolves to Medium on mobile, like vanilla GD.
