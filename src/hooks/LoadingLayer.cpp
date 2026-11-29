@@ -11,16 +11,30 @@ class $modify(LoadingLayer) {
         fs::Path path = Mod::get()->getConfigDir();
         HighGraphics* manager = HighGraphics::get();
 
+        // GameManager: 0=Auto, 1=Low, 2=Medium, 3=High.
+        // Auto has no cocos enum value - resolve it to Medium on mobile.
+        int saved = GameManager::sharedState()->m_texQuality;
+        int resolved = (saved == 0 ? 2 : saved);
+        if (resolved < 1 || resolved > 3) resolved = 2;
+
         // 2.2091 has no entry in m_num, so m_num[version] would insert
         // 0 and always pass - even for an empty / partial -uhd folder.
-        // Only apply High when the folder is non-empty, and when we
-        // know the expected count, require that many files.
+        // Only treat -uhd as complete if we know the count, or if the
+        // folder is non-empty for an unknown version.
         auto it = manager->m_num.find(version);
-        bool complete = (path / version).exists() && manager->m_numFiles > 0 &&
+        bool highReady = (path / version).exists() && manager->m_numFiles > 0 &&
             (it == manager->m_num.end() || manager->m_numFiles >= it->second);
-        if (complete) {
-            CCDirector::get()->updateContentScale(static_cast<TextureQuality>(GameManager::sharedState()->m_texQuality));
+
+        // v1.2.3 bug: this only called updateContentScale when the
+        // -uhd folder was complete, so Low / Medium / Auto were ignored
+        // on startup when there was no -uhd pack. Now always apply the
+        // saved quality - only High needs the -uhd pack. If High was
+        // saved but the pack is missing / partial, fall back to Medium
+        // instead of loading broken -uhd textures.
+        if (resolved == 3 && !highReady) {
+            resolved = 2;
         }
+        CCDirector::get()->updateContentScale(static_cast<TextureQuality>(resolved));
         
         return LoadingLayer::init(p0);
     }

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.4
+- **Fixed switching between Auto / Low / Medium / High:** all four settings now work.
+  - **Auto (0) was broken:** cocos `TextureQuality` has no Auto - only Low=1, Medium=2, High=3. VideoOptionsLayer passes Auto (0) straight to `updateContentScale`, and the original did nothing with 0, so Auto stuck on whatever quality was set before it. Auto now resolves to Medium on mobile, like vanilla GD.
+  - **Search order was sticky:** once High set it to `uhd`-first, Low/Medium kept loading `-uhd` textures at 1x/2x scale. Now `CCDirector::updateContentScale` sets the search order for every quality after calling the original: High `uhd, hd, ""`, Medium `hd, ""`, Low `""`.
+  - **LoadingLayer ignored Low/Medium/Auto on startup:** it only called `updateContentScale` when the `-uhd` folder was complete. Now it always applies the saved quality on startup; only High needs the `-uhd` pack, and if High is saved but the pack is missing / partial it falls back to Medium instead of loading broken textures.
+- **Version bump:** `mod.json` and `CMakeLists.txt` both now say 1.2.4.
+
 ## v1.2.3
 - **Fixed jumbled / white textures on High:** `CCDirector::updateContentScale` was returning early for High, skipping the original method that purges the old texture cache and reloads sprite frames. That left -hd frames cached at 2x while the scale was forced to 4.0f, so menus, buttons and the Video Options popup rendered jumbled, oversized and white. Now it sets the `-uhd` search order first, calls the original, then forces the 4.0f scale - the same pattern as the original Weebify mod.
 - **Fixed 2.2091 completeness check:** `LoadingLayer` used `m_num[version]`, which has no 2.2091 entry, so it inserted 0 and always passed - even for an empty / partial -uhd folder. Now it requires a non-empty folder, and only applies the known-file-count check for versions that have one.
