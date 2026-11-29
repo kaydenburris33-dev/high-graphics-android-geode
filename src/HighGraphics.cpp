@@ -105,9 +105,12 @@ $on_mod(Loaded) {
     manager->m_numFiles = manager->getNumFiles(path / version);
     // manager->m_checksum = manager->getChecksum(path / version);
 
-    if ((path / version).exists()) {
-        log::debug("Loading high graphics textures");
-        // CCFileUtils::get()->addTexturePack({ "weebify.high-textures-new", { (path / version).string() } });
-        CCFileUtils::get()->addPriorityPath((path / version).string().c_str()); // fuck textureldr bro
+    // Only add the priority path for a non-empty folder. The
+    // old code added it whenever the folder merely existed, so
+    // an empty / partial -uhd folder could shadow good -hd
+    // files and white-out UI sprites.
+    if ((path / version).exists() && manager->m_numFiles > 0) {
+        log::debug("Loading high graphics textures ({} files)", manager->m_numFiles);
+        CCFileUtils::get()->addPriorityPath((path / version).string().c_str());
     }
 }

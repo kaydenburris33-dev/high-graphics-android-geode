@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.2.5
+- **Fixed High still going white after switching (video, ~27s):** `CCDirector::updateContentScale` now sets the search order *before* calling the original (v1.2.4 set it after, so the original loaded with the stale order and stale -hd frames survived), and explicitly purges `CCTextureCache` and `CCSpriteFrameCache` when the quality/scale actually changes instead of trusting the original to do it. It also uses `setContentScaleFactor(4.0f)` for High, not just a raw field write.
+- **High now checks the pack actually exists:** if `GJ_GameSheet-uhd.plist` is not found (game, Texture Loader pack, or the mod's own folder), High falls back to Medium instead of loading blank/white UI sprites. Settings and Video Options were the white popups in the video.
+- **Fixed High not sticking on startup:** `LoadingLayer` gated High on the mod's own config-folder file count (`m_numFiles` / `m_num`, no 2.2091 entry), ignoring Texture Loader packs entirely - so a full -uhd pack applied in Texture Loader (e.g. KingSammePack) was ignored and High fell back to Medium on every launch. That gate is gone; the check now goes through `CCFileUtils`, which sees Texture Loader packs.
+- **Restored -uhd -> -hd fallback (generalised):** `CCFileUtils.cpp` was emptied in Nov 28 commits. Any `-uhd` sprite that does not exist now falls back to its `-hd` version, drawn 2x at 4x scale - before, only `game_bg_*` / `groundSquare_*` fell back, so partial packs white-boxed everything else.
+- **Fixed `HighGraphics.cpp` priority path:** it added the mod's `-uhd` folder whenever it merely existed, even empty/partial, shadowing good `-hd` files. Now it only adds it when the folder is non-empty.
+- **Fixed `OptionsLayer` null derefs:** `customSetup` called `getChildByID(...)->setPositionX(...)` with no null checks. Now it bails out cleanly if the menu or any button is missing.
+- **Fixed `HighTexturesPopup` crash for 2.2091:** `m_links` has no 2.2091 entry, and `startDownload` did `m_links[version][0]` unchecked (out of bounds on an empty vector). Now it refuses cleanly and tells the user to use a Texture Loader pack instead.
+- **Version bump:** `mod.json` and `CMakeLists.txt` both now say 1.2.5.
 ## v1.2.4
 - **Fixed switching between Auto / Low / Medium / High:** all four settings now work.
   - **Auto (0) was broken:** cocos `TextureQuality` has no Auto - only Low=1, Medium=2, High=3. VideoOptionsLayer passes Auto (0) straight to `updateContentScale`, and the original did nothing with 0, so Auto stuck on whatever quality was set before it. Auto now resolves to Medium on mobile, like vanilla GD.

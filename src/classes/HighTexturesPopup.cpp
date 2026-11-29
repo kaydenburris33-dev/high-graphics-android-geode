@@ -257,7 +257,8 @@ void HighTexturesPopup::handleDownloadFinish(web::WebResponse res, std::shared_p
         (*num)++;
         // auto n = *num;
         auto n = 1;
-        if ((*num) < m_links[m_gameVersion].size()) {
+        auto linkIt = m_links.find(m_gameVersion);
+        if (linkIt != m_links.end() && (*num) < (int)linkIt->second.size()) {
             log::debug("Failed to download from primary link: {}. Trying backup link: {}", m_links[m_gameVersion][n - 1], m_links[m_gameVersion][n]);
             m_chatLabel->setString(fmt::format("Failed to download from primary link. Trying backup link {}...\n({}) ", n, m_links[m_gameVersion][n]).c_str());
             setDownloadPercentage(0.f, { 255, 255, 255 });
@@ -279,6 +280,15 @@ void HighTexturesPopup::handleDownloadFinish(web::WebResponse res, std::shared_p
 }
 
 void HighTexturesPopup::startDownload() {
+    // 2.2091 has no download link in m_links (only 2.2074 /
+    // 2.208 / 2.2081). The old code did m_links[version][0]
+    // unchecked - for 2.2091 that inserts an empty vector and
+    // [0] is out of bounds. Refuse cleanly instead of crashing.
+    auto it = m_links.find(m_gameVersion);
+    if (it == m_links.end() || it->second.empty()) {
+        downloadFailed("No high graphics texture pack is available for this game version yet. Use a Texture Loader pack instead.");
+        return;
+    }
     auto num = std::make_shared<int>(0);
 
     m_closeBtn->setVisible(false);
