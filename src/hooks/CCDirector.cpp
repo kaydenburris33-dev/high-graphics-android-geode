@@ -1,6 +1,5 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCDirector.hpp>
-#include "../TextureLoader.hpp"
 
 using namespace geode::prelude;
 
@@ -53,32 +52,8 @@ class $modify(HGDirector, CCDirector) {
         // in the video at ~27s. Fall back to Medium instead of
         // loading broken -uhd textures.
         if (quality == TextureQuality::kTextureQualityHigh) {
-            // Check for a -uhd sheet in two ways, so High works with
-            // Texture Loader (geode.texture-loader, v1.11.0):
-            // 1) the Texture Loader API lists the packs actually
-            //    applied right now - check each pack's folder for
-            //    GJ_GameSheet-uhd.plist directly, instead of trusting
-            //    the search-path order (which depends on mod load
-            //    order);
-            // 2) fall back to CCFileUtils, which sees Texture Loader
-            //    packs once they are mounted as texture packs.
-            bool hasUhd = false;
-            if (geode::texture_loader::isLoaded()) {
-                auto packs = geode::texture_loader::getAppliedPacks();
-                if (packs) {
-                    for (auto const& pack : packs.unwrap()) {
-                        if ((pack.resourcesPath / "GJ_GameSheet-uhd.plist").exists()) {
-                            hasUhd = true;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (!hasUhd) {
-                std::string full = CCFileUtils::get()->fullPathForFilename("GJ_GameSheet-uhd.plist", false);
-                hasUhd = !(full.empty() || full == "GJ_GameSheet-uhd.plist");
-            }
-            if (!hasUhd) {
+            std::string full = CCFileUtils::get()->fullPathForFilename("GJ_GameSheet-uhd.plist", false);
+            if (full.empty() || full == "GJ_GameSheet-uhd.plist") {
                 log::info("High Graphics: GJ_GameSheet-uhd.plist not found, falling back to Medium (install a full -uhd pack for High)");
                 q = 2;
                 quality = static_cast<TextureQuality>(q);
