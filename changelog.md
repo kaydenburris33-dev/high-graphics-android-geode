@@ -1,7 +1,7 @@
 # Changelog
 
 ## v2.0.2
-- **Texture Loader compatibility:** High Graphics now works with Texture Loader (geode.texture-loader v1.11.0, the mod you use for packs like KingSammePack). Texture Loader is now an optional dependency, so Geode loads it first when it is installed and its packs are mounted before High Graphics does anything. The High check also asks Texture Loader directly which packs are applied right now (via its API) and looks for GJ_GameSheet-uhd.plist in each applied pack's folder, instead of only trusting the file search order. High Graphics still works without Texture Loader installed.
+- **Texture Loader compatibility:** High Graphics now works with Texture Loader (geode.texture-loader v1.11.0, the mod you use for packs like KingSammePack). Texture Loader is now an optional dependency, so Geode loads it first when it is installed and its packs are mounted before High Graphics does anything. High Graphics still works without Texture Loader installed. (The first v2.0.2 try also called Texture Loader's API directly from the code to check applied packs - that broke the Android build, so it was removed; the file check through CCFileUtils, which sees Texture Loader packs once they are mounted, is what is used instead.)
 - **Kept the v2.0.1 restart fix:** the saved quality is still applied after loadAssets(), not in init(), so a cold start on High no longer caches -hd frames at 4x.
 
 ## v2.0.1
