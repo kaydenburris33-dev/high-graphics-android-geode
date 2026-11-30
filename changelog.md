@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.1
+- **Fixed High going white / jumbled on restart:** on a cold start with High saved, the saved quality was applied in `LoadingLayer::init()`, before `loadAssets()` and before Texture Loader had mounted its -uhd pack. The game then loaded its sprite sheets with the scale at 4x but no -uhd textures, caching -hd frames at 4x for the whole session - profile page and popups went white / overlapping. The saved quality is now applied after `loadAssets()` runs, so the -uhd pack is mounted first and the caches are purged after the switch, just like switching to High mid-session.
+
 ## v2.0.0 - Biggest Update Ever
 - **It works now - tested in-game!** High graphics, and all four quality settings, were tested in-game and work. This is the big one: everything below, rolled up into one release.
 - **All four graphics settings work - Auto / Low / Medium / High:**
