@@ -5,13 +5,17 @@
 		"ios": "2.2091",
 		"win": "2.2091"
 	},
-	"version": "v2.0.1",
+	"version": "v2.0.2",
 	"id": "kayden.high-graphics-android",
 	"name": "High Graphics on Mobile",
 	"developer": "kaydenburris33",
 	"description": "High graphics on mobile!",
 	"dependencies": {
-		"geode.node-ids": ">=v1.23.3"
+		"geode.node-ids": ">=v1.23.3",
+		"geode.texture-loader": {
+			"version": ">=v1.11.0",
+			"required": false
+		}
 	},
 	"early-load": true
 }
