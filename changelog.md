@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.2
+- **Texture Loader compatibility:** High Graphics now works with Texture Loader (geode.texture-loader v1.11.0, the mod you use for packs like KingSammePack). Texture Loader is now an optional dependency, so Geode loads it first when it is installed and its packs are mounted before High Graphics does anything. The High check also asks Texture Loader directly which packs are applied right now (via its API) and looks for GJ_GameSheet-uhd.plist in each applied pack's folder, instead of only trusting the file search order. High Graphics still works without Texture Loader installed.
+- **Kept the v2.0.1 restart fix:** the saved quality is still applied after loadAssets(), not in init(), so a cold start on High no longer caches -hd frames at 4x.
+
 ## v2.0.1
 - **Fixed High going white / jumbled on restart:** on a cold start with High saved, the saved quality was applied in `LoadingLayer::init()`, before `loadAssets()` and before Texture Loader had mounted its -uhd pack. The game then loaded its sprite sheets with the scale at 4x but no -uhd textures, caching -hd frames at 4x for the whole session - profile page and popups went white / overlapping. The saved quality is now applied after `loadAssets()` runs, so the -uhd pack is mounted first and the caches are purged after the switch, just like switching to High mid-session.
 
