@@ -44,17 +44,27 @@ class $modify(HGDirector, CCDirector) {
         };
         setOrder(quality);
 
-        // High needs a real -uhd spritesheet. If the main sheet
-        // (GJ_GameSheet-uhd.plist) is not in the game, in a
-        // Texture Loader pack (e.g. KingSammePack) or in the mod's
-        // own downloaded folder, going High loads blank / white
-        // UI sprites - Settings and Video Options go white, as
-        // in the video at ~27s. Fall back to Medium instead of
-        // loading broken -uhd textures.
+        // High needs a real, COMPLETE -uhd spritesheet. The old
+        // check only looked for GJ_GameSheet-uhd.plist - but a
+        // texture pack can ship the .plist without its
+        // GJ_GameSheet-uhd.png image. Then cocos loads the plist,
+        // finds no texture for it, and EVERY sprite from that
+        // sheet renders white: all the buttons, the popup
+        // background, Video Options itself. That is the white
+        // popup in the screenshot. So High now requires BOTH
+        // the .plist and its .png, in the game, in a Texture
+        // Loader pack, or in the mod's own downloaded folder.
+        // If either is missing, fall back to Medium instead of
+        // loading a broken -uhd sheet.
         if (quality == TextureQuality::kTextureQualityHigh) {
-            std::string full = CCFileUtils::get()->fullPathForFilename("GJ_GameSheet-uhd.plist", false);
-            if (full.empty() || full == "GJ_GameSheet-uhd.plist") {
-                log::info("High Graphics: GJ_GameSheet-uhd.plist not found, falling back to Medium (install a full -uhd pack for High)");
+            auto found = [](const char* name) {
+                std::string full = CCFileUtils::get()->fullPathForFilename(name, false);
+                return !(full.empty() || full == name);
+            };
+            bool hasPlist = found("GJ_GameSheet-uhd.plist");
+            bool hasPng = found("GJ_GameSheet-uhd.png");
+            if (!hasPlist || !hasPng) {
+                log::info("High Graphics: GJ_GameSheet-uhd {} missing (plist: {}, png: {}), falling back to Medium - the pack's -uhd sheet is incomplete", hasPlist ? "png" : "plist", hasPlist, hasPng);
                 q = 2;
                 quality = static_cast<TextureQuality>(q);
                 setOrder(quality);
