@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.0.3
+- **Texture Pack Mode (new feature):** when you put in a texture pack, the pack now takes the place of the game's textures - and the mod's own downloaded -uhd folder steps aside too, so an old partial download can no longer shadow the pack's files and white-out the UI.
+- **Fixed the white Video Options popup on High:** the old check only looked for GJ_GameSheet-uhd.plist, but a pack can ship the .plist without its GJ_GameSheet-uhd.png image. Then every button and popup background from that sheet renders white. High now requires BOTH the .plist and its .png - if either is missing, it falls back to Medium instead of loading a broken sheet, so the game looks right instead of going white.
+
 ## v2.0.2
 - **Texture Loader compatibility:** High Graphics now works with Texture Loader (geode.texture-loader v1.11.0, the mod you use for packs like KingSammePack). Texture Loader is now an optional dependency, so Geode loads it first when it is installed and its packs are mounted before High Graphics does anything. High Graphics still works without Texture Loader installed. (The first v2.0.2 try also called Texture Loader's API directly from the code to check applied packs - that broke the Android build, so it was removed; the file check through CCFileUtils, which sees Texture Loader packs once they are mounted, is what is used instead.)
 - **Kept the v2.0.1 restart fix:** the saved quality is still applied after loadAssets(), not in init(), so a cold start on High no longer caches -hd frames at 4x.
