@@ -1,6 +1,4 @@
 #include <Geode/Geode.hpp>
-#include <fstream>
-#include <iterator>
 #include <Geode/modify/CCDirector.hpp>
 
 using namespace geode::prelude;
@@ -46,80 +44,14 @@ class $modify(HGDirector, CCDirector) {
         };
         setOrder(quality);
 
-        // High needs real, COMPLETE -uhd spritesheets. A pack
-        // can ship a sheet's .plist without its .png image, or
-        // with only the sprites it changed - a PARTIAL plist.
-        // Then every sprite the pack left out renders white
-        // (the Settings buttons in the user's video) or as
-        // purple and black squares (the missing-texture checker).
-        // Texture Loader only stacks sheets of the SAME quality
-        // across packs, and vanilla mobile has NO -uhd sheets at
-        // all - so a partial -uhd sheet can never be filled in:
-        // once its -uhd plist is found, the -hd fallback never
-        // runs, and the missing sprites stay missing. So High
-        // now checks every sheet's completeness: the -uhd plist
-        // found first (the pack's) must have nearly as many
-        // sprites as the -hd plist found last (vanilla's). If
-        // it has far fewer, the sheet is partial and the game
-        // falls back to Medium, where the -hd sheet stacks with
-        // vanilla and every sprite is present. A sheet with no
-        // -uhd plist at all is fine - it falls back to -hd.
-        if (quality == TextureQuality::kTextureQualityHigh) {
-            auto join = [](const std::string& dir, const std::string& file) {
-                if (dir.empty()) return file;
-                if (dir.back() == '/') return dir + file;
-                return dir + "/" + file;
-            };
-            auto findFirst = [&](const std::string& name) {
-                for (auto const& dir : CCFileUtils::get()->getSearchPaths()) {
-                    std::string p = join(dir, name);
-                    if (CCFileUtils::get()->isFileExist(p)) return p;
-                }
-                return std::string{};
-            };
-            auto findLast = [&](const std::string& name) {
-                auto paths = CCFileUtils::get()->getSearchPaths();
-                for (auto it = paths.rbegin(); it != paths.rend(); ++it) {
-                    std::string p = join(*it, name);
-                    if (CCFileUtils::get()->isFileExist(p)) return p;
-                }
-                return std::string{};
-            };
-            auto frameCount = [](const std::string& path) {
-                std::ifstream in(path, std::ios::binary);
-                if (!in) return 0;
-                std::string data((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
-                int count = 0; size_t pos = 0;
-                const std::string needle = ".png</key>";
-                while ((pos = data.find(needle, pos)) != std::string::npos) { ++count; pos += needle.size(); }
-                return count;
-            };
-            auto sheetOk = [&](const char* sheet, bool required) {
-                std::string uhdPath = findFirst(std::string(sheet) + "-uhd.plist");
-                if (uhdPath.empty()) return !required;
-                if (findFirst(std::string(sheet) + "-uhd.png").empty()) return false;
-                std::string hdPath = findLast(std::string(sheet) + "-hd.plist");
-                int uhdFrames = frameCount(uhdPath);
-                int hdFrames = frameCount(hdPath);
-                if (hdFrames > 0 && uhdFrames > 0 && uhdFrames * 10 < hdFrames * 9) return false;
-                return true;
-            };
-            std::string brokenSheet;
-            if (!sheetOk("GJ_GameSheet", true)) brokenSheet = "GJ_GameSheet";
-            else {
-                const char* sheets[] = {"GJ_GameSheet02", "GJ_GameSheet03", "GJ_GameSheet04", "GJ_GameSheet05"};
-                for (const char* sheet : sheets) {
-                    if (!sheetOk(sheet, false)) { brokenSheet = sheet; break; }
-                }
-            }
-            if (!brokenSheet.empty()) {
-                log::info("High Graphics: {}-uhd sheet is partial (far fewer sprites than the vanilla -hd sheet), falling back to Medium - the pack's missing sprites would render white or as purple/black squares", brokenSheet.c_str());
-                q = 2;
-                quality = static_cast<TextureQuality>(q);
-                setOrder(quality);
-            }
-        }
-
+        // v2.0.7: no fallback to Medium here any more. A partial
+        // -uhd sheet used to force Medium, but the user wants true
+        // High with packs. Missing -uhd sprites are now filled in
+        // by LoadingLayer (fillMissingUHDFrames): every sprite the
+        // pack's -uhd sheet left out is rebuilt from the -hd sheet,
+        // scaled 2x, so it renders at the right size on High. The
+        // pack's own -uhd sprites stay sharp; only the missing ones
+        // are filled in from -hd.
         // Call the original - it is supposed to purge the old
         // texture cache and reload sprite frames.
         CCDirector::updateContentScale(quality);
