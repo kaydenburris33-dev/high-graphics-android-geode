@@ -112,7 +112,11 @@ namespace {
                     CCSize spriteSourceSize = CCSizeFromString(fd->valueForKey("spriteSourceSize")->getCString());
                     CCRect textureRect = CCRectFromString(fd->valueForKey("textureRect")->getCString());
                     bool rotated = fd->valueForKey("textureRotated")->boolValue();
-                    ok = frame->initWithTexture(texture, CCRectMake(textureRect.origin.x, textureRect.origin.y, spriteSize.width, spriteSize.height), rotated, CCPointMake(spriteOffset.x * 2, spriteOffset.y * 2), CCSizeMake(spriteSourceSize.width * 2, spriteSourceSize.height * 2));
+                    // The rect is the textureRect itself, in the
+                    // texture's pixels - rebuilding it from spriteSize
+                    // swaps width/height for rotated sprites. (This is
+                    // what Texture Loader's PlistRewrite does.)
+                    ok = frame->initWithTexture(texture, textureRect, rotated, CCPointMake(spriteOffset.x * 2, spriteOffset.y * 2), CCSizeMake(spriteSourceSize.width * 2, spriteSourceSize.height * 2));
                     if (auto aliases = static_cast<CCArray*>(fd->objectForKey("aliases"))) {
                         auto key = new CCString(m.name);
                         for (unsigned i = 0; i < aliases->count(); ++i) {
