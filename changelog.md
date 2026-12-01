@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.8
+- **Texture packs take their place on High, the original way:** the mod's own -uhd folder is only a priority path when it is a complete pack (the original's file-count gate, 2822 files) - a partial or stale download can no longer shadow a texture pack's files and white out sprites. And when a Texture Loader pack is mounted, the mod's folder steps aside entirely so the pack's textures are the ones the game finds first. A mounted pack is detected from its folder in the search paths, not by asking the loader (which crashed the game in v2.0.3). The v2.0.7 fill is kept: sprites a pack's -uhd sheet left out are still rebuilt from the -hd sheet on High.
+
 ## v2.0.7
 - **True High (UHD) with texture packs - no more falling back to Medium:** every sprite a pack's -uhd sheet left out is now rebuilt from the -hd sheet, with its offset and size doubled so it renders at exactly the right size on High. The pack's own -uhd sprites stay sharp; only the missing ones are filled in from -hd. White buttons, grey icons and purple/black squares should be gone on High with any pack, partial or complete.
 
