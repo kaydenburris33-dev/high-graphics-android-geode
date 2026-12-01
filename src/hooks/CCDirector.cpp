@@ -44,27 +44,40 @@ class $modify(HGDirector, CCDirector) {
         };
         setOrder(quality);
 
-        // High needs a real, COMPLETE -uhd spritesheet. The old
-        // check only looked for GJ_GameSheet-uhd.plist - but a
-        // texture pack can ship the .plist without its
-        // GJ_GameSheet-uhd.png image. Then cocos loads the plist,
-        // finds no texture for it, and EVERY sprite from that
-        // sheet renders white: all the buttons, the popup
-        // background, Video Options itself. That is the white
-        // popup in the screenshot. So High now requires BOTH
-        // the .plist and its .png, in the game, in a Texture
-        // Loader pack, or in the mod's own downloaded folder.
-        // If either is missing, fall back to Medium instead of
-        // loading a broken -uhd sheet.
+        // High needs real, COMPLETE -uhd spritesheets. A pack
+        // can ship a sheet's .plist without its .png image. Then
+        // cocos loads the plist, finds no texture for it, and
+        // every sprite from that sheet renders as purple and
+        // black squares - the missing-texture checker - or white
+        // boxes. That is what the user saw. So High now checks
+        // EVERY sheet the game uses, not just the main one:
+        // the main sheet must have BOTH its .plist and its .png,
+        // and for every other sheet, if its -uhd .plist exists
+        // its -uhd .png must exist too. A sheet with no -uhd
+        // .plist at all is fine - it falls back to its -hd sheet.
+        // If any sheet is broken, fall back to Medium instead
+        // of loading it and showing missing textures.
         if (quality == TextureQuality::kTextureQualityHigh) {
             auto found = [](const char* name) {
                 std::string full = CCFileUtils::get()->fullPathForFilename(name, false);
                 return !(full.empty() || full == name);
             };
-            bool hasPlist = found("GJ_GameSheet-uhd.plist");
-            bool hasPng = found("GJ_GameSheet-uhd.png");
-            if (!hasPlist || !hasPng) {
-                log::info("High Graphics: GJ_GameSheet-uhd {} missing (plist: {}, png: {}), falling back to Medium - the pack's -uhd sheet is incomplete", hasPlist ? "png" : "plist", hasPlist, hasPng);
+            std::string brokenSheet;
+            if (!found("GJ_GameSheet-uhd.plist") || !found("GJ_GameSheet-uhd.png")) {
+                brokenSheet = "GJ_GameSheet";
+            } else {
+                const char* sheets[] = {"GJ_GameSheet02", "GJ_GameSheet03", "GJ_GameSheet04", "GJ_GameSheet05"};
+                for (const char* sheet : sheets) {
+                    std::string plist = std::string(sheet) + "-uhd.plist";
+                    std::string png = std::string(sheet) + "-uhd.png";
+                    if (found(plist.c_str()) && !found(png.c_str())) {
+                        brokenSheet = sheet;
+                        break;
+                    }
+                }
+            }
+            if (!brokenSheet.empty()) {
+                log::info("High Graphics: {}-uhd sheet is incomplete (plist without its png), falling back to Medium - missing textures would show as purple/black squares", brokenSheet.c_str());
                 q = 2;
                 quality = static_cast<TextureQuality>(q);
                 setOrder(quality);
