@@ -105,17 +105,27 @@ $on_mod(Loaded) {
     manager->m_numFiles = manager->getNumFiles(path / version);
     // manager->m_checksum = manager->getChecksum(path / version);
 
-    // Only add the priority path for a non-empty folder. The
-    // old code added it whenever the folder merely existed, so
-    // an empty / partial -uhd folder could shadow good -hd
-    // files and white-out UI sprites.
-    // v2.0.3 also skipped this folder entirely when Texture
-    // Loader was loaded (Texture Pack Mode), but that asked
-    // the loader which mods are loaded while mods were still
-    // loading, and the game crashed on startup after v2.0.3.
-    // That check is removed in v2.0.4 - the folder is added
-    // only when non-empty, like v2.0.2, which did not crash.
-    if ((path / version).exists() && manager->m_numFiles > 0) {
+    // The mod's own -uhd folder is only a priority path when
+    // it is a COMPLETE pack. The original gated on the file
+    // count (2822 files for 2.2081, in m_num) - a partial or
+    // stale download must never shadow the game's or a texture
+    // pack's files, or it whites out sprites. And when a
+    // Texture Loader pack is mounted, the pack takes its place:
+    // the mod's folder steps aside entirely, so the pack's
+    // textures are the ones the game finds first. A pack is
+    // detected by its folder in the search paths - no loader
+    // call, because asking the loader which mods are loaded
+    // while mods were still loading crashed the game in v2.0.3.
+    bool packMounted = false;
+    for (auto const& dir : CCFileUtils::get()->getSearchPaths()) {
+        if (dir.find("texture-loader") != std::string::npos) { packMounted = true; break; }
+    }
+    int expected = 2822;
+    auto countIt = manager->m_num.find(version);
+    if (countIt != manager->m_num.end()) expected = countIt->second;
+    if (packMounted) {
+        log::info("High Graphics: a Texture Loader pack is mounted, the mod's own -uhd folder steps aside so the pack takes its place");
+    } else if ((path / version).exists() && manager->m_numFiles >= expected) {
         log::debug("Loading high graphics textures ({} files)", manager->m_numFiles);
         CCFileUtils::get()->addPriorityPath((path / version).string().c_str());
     }
