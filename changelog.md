@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.5
+- **Fixed purple and black missing-texture squares on High:** v2.0.4 only checked the main sheet (GJ_GameSheet) for its .plist and .png, but a pack can ship other sheets' .plist files without their .png images too - and every sprite from a sheet like that renders as purple/black squares. High now checks all the game's -uhd sheets (GJ_GameSheet plus 02-05): the main sheet must be complete, and any other sheet that has a -uhd .plist must also have its -uhd .png. If any sheet is incomplete, it falls back to Medium instead of showing missing textures.
+
 ## v2.0.4
 - **Fixed the game crashing on startup after v2.0.3:** v2.0.3 asked the loader which mods are loaded while mods were still loading (in the mod's startup code), and the game crashed. That check is removed - the mod's own -uhd folder is added only when it is non-empty again, like v2.0.2, which did not crash. The white-popup fix from v2.0.3 is kept: High still requires BOTH GJ_GameSheet-uhd.plist and its .png, and falls back to Medium if either is missing.
 
