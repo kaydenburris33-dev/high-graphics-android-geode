@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.4
+- **Fixed the game crashing on startup after v2.0.3:** v2.0.3 asked the loader which mods are loaded while mods were still loading (in the mod's startup code), and the game crashed. That check is removed - the mod's own -uhd folder is added only when it is non-empty again, like v2.0.2, which did not crash. The white-popup fix from v2.0.3 is kept: High still requires BOTH GJ_GameSheet-uhd.plist and its .png, and falls back to Medium if either is missing.
+
 ## v2.0.3
 - **Texture Pack Mode (new feature):** when you put in a texture pack, the pack now takes the place of the game's textures - and the mod's own downloaded -uhd folder steps aside too, so an old partial download can no longer shadow the pack's files and white-out the UI.
 - **Fixed the white Video Options popup on High:** the old check only looked for GJ_GameSheet-uhd.plist, but a pack can ship the .plist without its GJ_GameSheet-uhd.png image. Then every button and popup background from that sheet renders white. High now requires BOTH the .plist and its .png - if either is missing, it falls back to Medium instead of loading a broken sheet, so the game looks right instead of going white.
