@@ -66,7 +66,8 @@ namespace {
             }
             struct Missing { std::string name; CCDictionary* dict; };
             std::vector<Missing> missing;
-            CCDictElement* el = nullptr;
+            // CCDICT_FOREACH declares its element variable itself -
+            // declaring it first is a redefinition error.
             CCDICT_FOREACH(frames, el) {
                 std::string name = el->getStrKey();
                 if (cache->spriteFrameByName(name.c_str())) continue;
