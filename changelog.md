@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.7
+- **True High (UHD) with texture packs - no more falling back to Medium:** every sprite a pack's -uhd sheet left out is now rebuilt from the -hd sheet, with its offset and size doubled so it renders at exactly the right size on High. The pack's own -uhd sprites stay sharp; only the missing ones are filled in from -hd. White buttons, grey icons and purple/black squares should be gone on High with any pack, partial or complete.
+
 ## v2.0.6
 - **Fixed white buttons / grey icons with partial texture packs:** v2.0.5 only checked that a -uhd sheet's files exist, but a pack can ship a partial -uhd sheet (only the sprites it changed). Texture Loader only stacks sheets of the same quality, and vanilla mobile has no -uhd sheets at all, so the missing sprites could never be filled in - Settings buttons went white and icons went grey. High now counts the sprites in the pack's -uhd sheet and compares them to the vanilla -hd sheet; if the pack's sheet is missing far too many sprites, it falls back to Medium, where the -hd sheet stacks with vanilla and every sprite is present.
 
