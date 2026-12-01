@@ -1,5 +1,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LoadingLayer.hpp>
+#include <Geode/modify/CCSpriteFrameCache.hpp>
 #include <cmath>
 #include <cstdlib>
 #include "../HighGraphics.hpp"
@@ -66,12 +67,12 @@ namespace {
             }
             struct Missing { std::string name; CCDictionary* dict; };
             std::vector<Missing> missing;
-            // CCDICT_FOREACH declares its element variable itself -
-            // declaring it first is a redefinition error.
-            CCDICT_FOREACH(frames, el) {
-                std::string name = el->getStrKey();
-                if (cache->spriteFrameByName(name.c_str())) continue;
-                missing.push_back({name, static_cast<CCDictionary*>(el->getObject())});
+            // Use the same iteration and cache access Texture
+            // Loader's own PlistRewrite uses - those calls are
+            // proven to compile in this codebase.
+            for (auto const& [frameName, frameDict] : CCDictionaryExt<std::string, CCDictionary*>(frames)) {
+                if (cache->m_pSpriteFrames->objectForKey(frameName)) continue;
+                missing.push_back({frameName, frameDict});
             }
             if (missing.empty()) { dict->release(); continue; }
             std::string texName;
@@ -122,7 +123,7 @@ namespace {
                     }
                 }
                 if (ok) {
-                    cache->addSpriteFrame(frame, m.name.c_str());
+                    cache->m_pSpriteFrames->setObject(frame, m.name);
                     ++filled;
                 }
                 frame->release();
