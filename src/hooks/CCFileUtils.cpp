@@ -15,6 +15,24 @@ namespace {
     // sprite-file hook below never sees them - they need this
     // texture hook instead.
     std::unordered_set<CCTexture2D*> g_hdFallbackTextures;
+
+    // Does the requested file actually exist? fullPathForFilename
+    // returns an ABSOLUTE path unchanged, so a plain
+    // "full == req" test wrongly reports every absolute path as
+    // missing. v2.0.9 did that, so every -uhd texture loaded
+    // through an absolute path (every sheet Texture Loader
+    // loads, and every icon) was swapped for its -hd version -
+    // the pack's -uhd art never showed, and sheet sprites
+    // sampled the wrong texture and shrank. Only fall back when
+    // the -uhd file is really not there.
+    bool uhdFileExists(const std::string& req) {
+        if (req.empty()) return false;
+        if (req[0] == '/') {
+            return CCFileUtils::get()->isFileExist(req);
+        }
+        auto full = std::string(CCFileUtils::get()->fullPathForFilename(req.c_str(), false));
+        return !full.empty() && full != req;
+    }
 }
 
 // v2.0.9 - icons. When the game asks the texture cache for a
@@ -25,14 +43,11 @@ class $modify(HGTextureCache, CCTextureCache) {
     CCTexture2D* addImage(const char* path, bool async) {
         if (path) {
             std::string req(path);
-            if (req.find("-uhd") != std::string::npos) {
-                auto full = std::string(CCFileUtils::get()->fullPathForFilename(req.c_str(), false));
-                if (full.empty() || full == req) {
-                    req.replace(req.find("-uhd"), 4, "-hd");
-                    auto tex = CCTextureCache::addImage(req.c_str(), async);
-                    if (tex) g_hdFallbackTextures.insert(tex);
-                    return tex;
-                }
+            if (req.find("-uhd") != std::string::npos && !uhdFileExists(req)) {
+                req.replace(req.find("-uhd"), 4, "-hd");
+                auto tex = CCTextureCache::addImage(req.c_str(), async);
+                if (tex) g_hdFallbackTextures.insert(tex);
+                return tex;
             }
         }
         return CCTextureCache::addImage(path, async);
@@ -71,8 +86,7 @@ class $modify(HGSprite, CCSprite) {
         if (filename) {
             std::string req(filename);
             if (req.find("-uhd") != std::string::npos) {
-                auto full = std::string(CCFileUtils::get()->fullPathForFilename(req.c_str(), false));
-                if (full.empty() || full == req) {
+                if (!uhdFileExists(req)) {
                     req.replace(req.find("-uhd"), 4, "-hd");
                     if (!CCSprite::initWithFile(req.c_str())) return false;
                     if (CCDirector::get()->getContentScaleFactor() >= 4.0f) {
