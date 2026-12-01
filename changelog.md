@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.6
+- **Fixed white buttons / grey icons with partial texture packs:** v2.0.5 only checked that a -uhd sheet's files exist, but a pack can ship a partial -uhd sheet (only the sprites it changed). Texture Loader only stacks sheets of the same quality, and vanilla mobile has no -uhd sheets at all, so the missing sprites could never be filled in - Settings buttons went white and icons went grey. High now counts the sprites in the pack's -uhd sheet and compares them to the vanilla -hd sheet; if the pack's sheet is missing far too many sprites, it falls back to Medium, where the -hd sheet stacks with vanilla and every sprite is present.
+
 ## v2.0.5
 - **Fixed purple and black missing-texture squares on High:** v2.0.4 only checked the main sheet (GJ_GameSheet) for its .plist and .png, but a pack can ship other sheets' .plist files without their .png images too - and every sprite from a sheet like that renders as purple/black squares. High now checks all the game's -uhd sheets (GJ_GameSheet plus 02-05): the main sheet must be complete, and any other sheet that has a -uhd .plist must also have its -uhd .png. If any sheet is incomplete, it falls back to Medium instead of showing missing textures.
 
