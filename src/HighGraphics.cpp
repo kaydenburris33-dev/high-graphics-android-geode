@@ -105,11 +105,20 @@ $on_mod(Loaded) {
     manager->m_numFiles = manager->getNumFiles(path / version);
     // manager->m_checksum = manager->getChecksum(path / version);
 
-    // Only add the priority path for a non-empty folder. The
-    // old code added it whenever the folder merely existed, so
-    // an empty / partial -uhd folder could shadow good -hd
-    // files and white-out UI sprites.
-    if ((path / version).exists() && manager->m_numFiles > 0) {
+    // Texture Pack Mode: when Texture Loader is installed, a
+    // texture pack takes the place of the game's textures - the
+    // pack's files are used first and the vanilla ones step
+    // aside. The mod's own downloaded -uhd folder must step
+    // aside too: it is an old, possibly partial set, and if it
+    // stays as a priority path it can shadow the pack's files
+    // and white-out the UI. So with Texture Loader loaded, do
+    // NOT add the mod's own folder at all - the pack is the
+    // only -uhd source. Without Texture Loader, keep the old
+    // behaviour (non-empty folder only).
+    bool textureLoaderLoaded = Loader::get()->isModLoaded("geode.texture-loader");
+    if (textureLoaderLoaded) {
+        log::info("High Graphics: Texture Loader is loaded, texture pack takes the place of the mod's own -uhd folder");
+    } else if ((path / version).exists() && manager->m_numFiles > 0) {
         log::debug("Loading high graphics textures ({} files)", manager->m_numFiles);
         CCFileUtils::get()->addPriorityPath((path / version).string().c_str());
     }
