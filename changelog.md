@@ -1,5 +1,8 @@
 # Changelog
 
+## v2.0.10
+- **Fixed v2.0.9 making things worse (tiny icons):** the texture fallback checked whether a -uhd file exists by comparing fullPathForFilename's result to the request - but that function returns an absolute path unchanged, so every -uhd texture loaded through an absolute path (every sheet Texture Loader loads, and every icon) was wrongly treated as missing and swapped for its -hd version. The pack's -uhd art never showed and sheet sprites sampled the wrong texture. The check now really tests whether the file is there, so a -uhd file that exists is used, and only a genuinely missing one falls back to -hd. Also fixed the fill's format-3 rect: it now uses the plist's textureRect itself instead of rebuilding it from spriteSize, which swapped width/height for rotated sprites.
+
 ## v2.0.9
 - **Icons fixed on High:** icons load through the texture cache (GameManager::loadIcon), not through sprite files, so the earlier fallbacks never reached them - that is why icon-kit icons stayed grey / blank. A missing -uhd icon texture now falls back to its -hd version, and the sprite is doubled so it renders at the right size on High. This covers every pack's icons, not just one pack.
 
